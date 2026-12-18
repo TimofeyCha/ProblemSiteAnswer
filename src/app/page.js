@@ -48,8 +48,11 @@ export default function Home() {
      * - Tri : par date croissante (le plus proche en premier)
      * - Limite : 3 événements maximum
      */
+    const todayMidnight = new Date();
+    todayMidnight.setHours(0, 0, 0, 0);
+
     const upcomingEvents = events
-        ?.filter(event => new Date(event.date) >= new Date())
+        ?.filter(event => new Date(event.date) >= todayMidnight)
         .sort((a, b) => new Date(a.date) - new Date(b.date))
         .slice(0, 3);
 
