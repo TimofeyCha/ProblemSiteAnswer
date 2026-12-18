@@ -11,6 +11,7 @@
  */
 
 import { useContext, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { EventsContext } from "../contexts/EventsContext";
 
 /**
@@ -125,7 +126,11 @@ export const useEventsFiltered = () => {
      * Filtre par catégorie
      * @type {string|undefined} - ID de catégorie ou undefined pour "toutes"
      */
-    const [categoryFilter, setCategoryFilter] = useState(undefined);
+    const searchParams = useSearchParams();
+    const [categoryFilter, setCategoryFilter] = useState(() => {
+        const fromUrl = searchParams.get('category');
+        return (fromUrl && fromUrl !== 'all') ? fromUrl : undefined;
+    });
 
     /**
      * Filtre par recherche textuelle
@@ -171,7 +176,7 @@ export const useEventsFiltered = () => {
             // ─────────────────────────────────────────────────────
             .filter((event) => {
                 // Pas de filtre sélectionné = on garde tout
-                if (!categoryFilter || categoryFilter === 'all' || searchFilter) return true;
+                if (!categoryFilter || categoryFilter === 'all') return true;
 
                 // Comparaison stricte (string vs string)
                 return String(event.category) === String(categoryFilter);
@@ -187,9 +192,10 @@ export const useEventsFiltered = () => {
                 // Recherche case-insensitive
                 const searchText = searchFilter.toLowerCase();
                 const title = event.title.toLowerCase();
+                const description = (event.description || '').toLowerCase();
 
                 // Match dans titre OU description
-                return title.includes(searchText);
+                return title.includes(searchText) || description.includes(searchText);
             });
 
         // ─────────────────────────────────────────────────────────
